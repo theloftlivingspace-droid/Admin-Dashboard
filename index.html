@@ -1,0 +1,828 @@
+import { useState } from 'react';
+// Icons replaced with emoji to avoid external dependency issues
+
+export default function AdminDailyDashboard() {
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [isRegisterMode, setIsRegisterMode] = useState(false);
+  const [registeredUsers, setRegisteredUsers] = useState<any[]>([
+    {
+      id: 1,
+      fullName: 'Administrator',
+      username: 'admin',
+      password: 'admin123',
+      role: 'admin'
+    }
+  ]);
+  const [currentUser, setCurrentUser] = useState<any | null>(null);
+  const [fullName, setFullName] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [employeeName, setEmployeeName] = useState('');
+  const [checkInTime, setCheckInTime] = useState(
+    new Date().toLocaleTimeString('th-TH', {
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+  );
+  const [reports, setReports] = useState<any[]>([]);
+  const [selectedReport, setSelectedReport] = useState<any | null>(null);
+  const [completedTasks, setCompletedTasks] = useState('');
+  const [pendingTasks, setPendingTasks] = useState('');
+  const [issuesFound, setIssuesFound] = useState('');
+  const [suggestions, setSuggestions] = useState('');
+  const [checkInGuests, setCheckInGuests] = useState('');
+  const [checkInRooms, setCheckInRooms] = useState('');
+  const [checkOutGuests, setCheckOutGuests] = useState('');
+  const [checkOutRooms, setCheckOutRooms] = useState('');
+  const [tm30Status, setTm30Status] = useState('');
+  const [newBookings, setNewBookings] = useState('');
+  const [newBookingRooms, setNewBookingRooms] = useState('');
+  const [invoiceRooms, setInvoiceRooms] = useState('');
+  const [invoiceTotal, setInvoiceTotal] = useState('');
+  const [invoiceRoomNumbers, setInvoiceRoomNumbers] = useState('');
+  const today = new Date().toLocaleDateString('th-TH');
+
+  const handleRegister = () => {
+    if (!username || !password || !fullName) {
+      alert('กรุณากรอกข้อมูลให้ครบ');
+      return;
+    }
+
+    const existingUser = registeredUsers.find((u) => u.username === username);
+
+    if (existingUser) {
+      alert('Username นี้ถูกใช้งานแล้ว');
+      return;
+    }
+
+    const newUser = {
+      id: Date.now(),
+      fullName,
+      username,
+      password,
+      role: 'employee'
+    };
+
+    setRegisteredUsers([...registeredUsers, newUser]);
+    alert('สมัครสมาชิกเรียบร้อยแล้ว');
+
+    setIsRegisterMode(false);
+    setFullName('');
+    setUsername('');
+    setPassword('');
+  };
+
+  const handleLogin = () => {
+    const matchedUser = registeredUsers.find(
+      (u) => u.username === username && u.password === password
+    );
+
+    if (matchedUser) {
+      setLoggedIn(true);
+      setEmployeeName(matchedUser.fullName);
+      setCurrentUser(matchedUser);
+    } else {
+      alert('Username หรือ Password ไม่ถูกต้อง');
+    }
+  };
+
+  const handleSubmitReport = () => {
+    const newReport = {
+      id: Date.now(),
+      date: today,
+      employee: employeeName || 'ไม่ระบุชื่อ',
+      checkInTime,
+      time: new Date().toLocaleTimeString('th-TH'),
+      status: 'ส่งแล้ว',
+      completedTasks,
+      pendingTasks,
+      issuesFound,
+      suggestions,
+      details: 'ส่งรายงานประจำวันเรียบร้อย',
+      checkInGuests,
+      checkInRooms,
+      checkOutGuests,
+      checkOutRooms,
+      tm30Status,
+      newBookings,
+      newBookingRooms,
+      invoiceRooms,
+      invoiceTotal,
+      invoiceRoomNumbers
+    };
+
+    setReports([newReport, ...reports]);
+    setSubmitted(true);
+  };
+  const tasks = [
+    'เช็คข้อความลูกค้า',
+    'อัปเดต Booking',
+    'ลงทะเบียนแขก Check-in',
+    'ตรวจสอบรายการ Check-out',
+    'ลงทะเบียน TM30',
+    'บันทึกการจองเพิ่ม',
+    'สร้างใบแจ้งหนี้ / ใบเสร็จ',
+    'คีย์ข้อมูลรายรับ',
+    'ตรวจสอบสต๊อก',
+    'เตรียมเอกสาร',
+    'สแกน / จัดเก็บไฟล์',
+    'สรุปรายงานประจำวัน',
+    'ตรวจสอบงานค้าง'
+  ];
+
+  if (!loggedIn) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-950 via-blue-900 to-amber-100 flex items-center justify-center p-6">
+        <div className="bg-white rounded-[32px] shadow-2xl p-10 w-full max-w-md border border-white">
+          <div className="text-center mb-8">
+            <div className="w-28 h-28 rounded-[28px] bg-white flex items-center justify-center mx-auto mb-5 shadow-2xl p-3">
+              <svg
+                viewBox="0 0 200 200"
+                className="w-full h-full"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect width="200" height="200" rx="28" fill="#082F6B" />
+                <path
+                  d="M40 135H75V70L105 45L135 70V135M92 135H160V95H142V70L105 35L68 70V117H40"
+                  stroke="#D4AF37"
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <rect x="92" y="82" width="12" height="12" fill="#D4AF37" />
+                <rect x="108" y="82" width="12" height="12" fill="#D4AF37" />
+                <rect x="92" y="98" width="12" height="12" fill="#D4AF37" />
+                <rect x="108" y="98" width="12" height="12" fill="#D4AF37" />
+              </svg>
+            </div>
+
+            <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-amber-400 to-blue-900 bg-clip-text text-transparent">
+              The Loft Admin
+            </h1>
+
+            <p className="text-blue-100 mt-2 text-sm leading-relaxed">
+              {isRegisterMode
+                ? 'สมัครสมาชิกพนักงานใหม่'
+                : 'ระบบรายงานงานประจำวันพนักงาน'}
+            </p>
+          </div>
+
+          <div className="space-y-5">
+            {isRegisterMode && (
+              <div>
+                <label className="block text-sm font-medium mb-2">ชื่อ - นามสกุล</label>
+                <input
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="w-full border rounded-2xl px-4 py-3"
+                  placeholder="กรอกชื่อพนักงาน"
+                />
+              </div>
+            )}
+            <div>
+              <label className="block text-sm font-medium mb-2">Username</label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full border rounded-2xl px-4 py-3"
+                placeholder="กรอก Username"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full border rounded-2xl px-4 py-3"
+                placeholder="กรอก Password"
+              />
+            </div>
+
+            <button
+              onClick={() => {
+                if (isRegisterMode) {
+                  handleRegister();
+                } else {
+                  handleLogin();
+                }
+              }}
+              className="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-blue-900 text-white font-semibold shadow-xl hover:scale-[1.02] transition-all"
+            >
+              {isRegisterMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}
+            </button>
+
+            <button
+              onClick={() => setIsRegisterMode(!isRegisterMode)}
+              className="w-full py-3 rounded-2xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition"
+            >
+              {isRegisterMode
+                ? 'กลับไปหน้าเข้าสู่ระบบ'
+                : 'สร้างบัญชีพนักงาน'}
+            </button>
+
+            <div className="text-xs text-gray-400 text-center">
+              จำนวนบัญชีที่ลงทะเบียนแล้ว: {registeredUsers.length}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-950 via-slate-900 to-amber-50 p-6">
+      <div className="max-w-6xl mx-auto bg-white/95 backdrop-blur rounded-[32px] shadow-2xl border border-blue-100 p-8">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full lg:w-auto">
+            <div className="bg-white rounded-2xl border shadow-sm p-4 min-w-[140px]">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="text-xl">👤</span>
+                <p className="text-sm text-gray-500">พนักงาน</p>
+              </div>
+              <p className="text-xl font-bold">{registeredUsers.length} คน</p>
+            </div>
+
+            <div className="bg-white rounded-2xl border shadow-sm p-4 min-w-[140px]">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="text-xl">📋</span>
+                <p className="text-sm text-gray-500">งานวันนี้</p>
+              </div>
+              <p className="text-xl font-bold">13 รายการ</p>
+            </div>
+
+            <div className="bg-white rounded-2xl border shadow-sm p-4 min-w-[140px]">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="text-xl">📦</span>
+                <p className="text-sm text-gray-500">รายการสต๊อก</p>
+              </div>
+              <p className="text-xl font-bold">4 รายการ</p>
+            </div>
+
+            <div className="bg-white rounded-2xl border shadow-sm p-4 min-w-[140px]">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="text-xl">📄</span>
+                <p className="text-sm text-gray-500">รายงาน</p>
+              </div>
+              <p className="text-xl font-bold">ออนไลน์</p>
+            </div>
+          </div>
+
+          <div>
+            <h1 className="text-2xl font-bold text-blue-950">
+              {currentUser?.role === 'admin' ? 'Admin Management Dashboard' : 'Daily Admin Dashboard'}
+            </h1>
+            <p className="text-gray-500 mt-1 text-sm leading-relaxed">
+              {currentUser?.role === 'admin' ? 'บัญชีผู้ดูแลระบบ สามารถตรวจสอบรายงานของพนักงานทั้งหมดได้' : 'ระบบเช็คงานและสรุปรายงานประจำวันพนักงานธุรการ — สามารถเปิดผ่านลิงก์ให้พนักงานกรอกได้'}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setLoggedIn(false)}
+              className="flex items-center gap-2 px-4 py-2 rounded-2xl border bg-white hover:bg-gray-50 transition shadow-sm"
+            >
+              <span>🚪</span>
+              Logout
+            </button>
+
+            <div className="text-right">
+              <p className="text-sm text-gray-500">วันที่รายงาน</p>
+              <input
+                type="date"
+                className="border rounded-xl px-4 py-2 mt-1"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <div>
+            <label className="block text-sm font-medium mb-2">ชื่อพนักงาน</label>
+            <input
+              type="text"
+              placeholder="กรอกชื่อพนักงาน"
+              value={employeeName}
+              onChange={(e) => setEmployeeName(e.target.value)}
+              className="w-full border rounded-2xl px-4 py-3"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">เวลาเข้างาน</label>
+            <input
+              type="text"
+              value={checkInTime}
+              disabled
+              className="w-full border rounded-2xl px-4 py-3 bg-gray-100 text-gray-600 cursor-not-allowed"
+            />
+          </div>
+        </div>
+
+        <div className="bg-gradient-to-br from-blue-50 to-amber-50 rounded-3xl p-6 mb-8 border border-orange-100 shadow-sm">
+          <h2 className="text-xl font-semibold mb-4 text-gray-800">Checklist งานประจำวัน</h2>
+
+          <div className="space-y-4">
+            {tasks.map((task, index) => (
+              <div
+                key={index}
+                className="flex items-center justify-between bg-white rounded-2xl border p-4 hover:shadow-sm transition"
+              >
+                <div className="flex items-center gap-3">
+                  <input type="checkbox" className="w-5 h-5" />
+                  <span className="text-gray-700">{task}</span>
+                </div>
+
+                <select className="border rounded-xl px-3 py-2 text-sm">
+                  <option>สถานะ</option>
+                  <option>เสร็จแล้ว</option>
+                  <option>กำลังดำเนินการ</option>
+                  <option>รอติดตาม</option>
+                  <option>มีปัญหา</option>
+                </select>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+            <div className="bg-white border rounded-2xl p-5">
+              <h3 className="font-semibold mb-4">Check-in วันนี้</h3>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm mb-2">จำนวนแขก Check-in</label>
+                  <input type="number" value={checkInGuests} onChange={(e) => setCheckInGuests(e.target.value)} className="w-full border rounded-xl px-4 py-3" placeholder="0" />
+                </div>
+
+                <div>
+                  <label className="block text-sm mb-2">ห้องที่ Check-in</label>
+                  <textarea rows={3} value={checkInRooms} onChange={(e) => setCheckInRooms(e.target.value)} className="w-full border rounded-xl p-3" placeholder="เช่น 201, 305, 402" />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white border rounded-2xl p-5">
+              <h3 className="font-semibold mb-4">Check-out วันนี้</h3>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm mb-2">จำนวนแขก Check-out</label>
+                  <input type="number" value={checkOutGuests} onChange={(e) => setCheckOutGuests(e.target.value)} className="w-full border rounded-xl px-4 py-3" placeholder="0" />
+                </div>
+
+                <div>
+                  <label className="block text-sm mb-2">ห้องที่ Check-out</label>
+                  <textarea rows={3} value={checkOutRooms} onChange={(e) => setCheckOutRooms(e.target.value)} className="w-full border rounded-xl p-3" placeholder="เช่น 102, 208" />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white border rounded-2xl p-5">
+              <h3 className="font-semibold mb-4">TM30 & Booking</h3>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm mb-2">ลงทะเบียน TM30 ครบหรือไม่</label>
+                  <select value={tm30Status} onChange={(e) => setTm30Status(e.target.value)} className="w-full border rounded-xl px-4 py-3">
+                    <option>เลือก</option>
+                    <option>ครบแล้ว</option>
+                    <option>ยังไม่ครบ</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm mb-2">บันทึกการจองเพิ่มกี่ห้อง</label>
+                  <input type="number" value={newBookings} onChange={(e) => setNewBookings(e.target.value)} className="w-full border rounded-xl px-4 py-3" placeholder="0" />
+                </div>
+
+                <div>
+                  <label className="block text-sm mb-2">ห้องที่มีการจองเพิ่ม</label>
+                  <textarea rows={3} value={newBookingRooms} onChange={(e) => setNewBookingRooms(e.target.value)} className="w-full border rounded-xl p-3" placeholder="เช่น 203, 301" />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white border rounded-2xl p-5">
+              <h3 className="font-semibold mb-4">Invoice & Receipt</h3>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm mb-2">สร้างใบแจ้งหนี้ / ใบเสร็จกี่ห้อง</label>
+                  <input type="number" value={invoiceRooms} onChange={(e) => setInvoiceRooms(e.target.value)} className="w-full border rounded-xl px-4 py-3" placeholder="0" />
+                </div>
+
+                <div>
+                  <label className="block text-sm mb-2">ยอดรวมทั้งหมด</label>
+                  <input type="number" value={invoiceTotal} onChange={(e) => setInvoiceTotal(e.target.value)} className="w-full border rounded-xl px-4 py-3" placeholder="0.00" />
+                </div>
+
+                <div>
+                  <label className="block text-sm mb-2">หมายเลขห้อง</label>
+                  <textarea rows={3} value={invoiceRoomNumbers} onChange={(e) => setInvoiceRoomNumbers(e.target.value)} className="w-full border rounded-xl p-3" placeholder="เช่น 105, 302" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-blue-950 border border-blue-800 rounded-3xl p-6 mb-8">
+          <h2 className="text-xl font-semibold text-amber-300 mb-6">ตรวจสอบสต๊อก & จัดซื้อ</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white rounded-2xl border p-5">
+              <h3 className="font-semibold mb-4">รายการของใกล้หมด / ต้องซื้อเพิ่ม</h3>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm mb-2">รายการสินค้า</label>
+                  <textarea
+                    rows={5}
+                    className="w-full border rounded-2xl p-4"
+                    placeholder="เช่น กระดาษชำระ, น้ำดื่ม, สบู่, น้ำยาทำความสะอาด"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm mb-2">จำนวนที่ต้องซื้อเพิ่ม</label>
+                  <textarea
+                    rows={4}
+                    className="w-full border rounded-2xl p-4"
+                    placeholder="เช่น กระดาษชำระ 20 แพ็ค, น้ำดื่ม 10 ลัง"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border p-5">
+              <h3 className="font-semibold mb-4">สร้างรายการจัดซื้อ</h3>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm mb-2">ร้านค้า / Supplier</label>
+                  <input
+                    type="text"
+                    className="w-full border rounded-2xl px-4 py-3"
+                    placeholder="ระบุร้านค้าหรือ Supplier"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm mb-2">งบประมาณโดยประมาณ</label>
+                  <input
+                    type="number"
+                    className="w-full border rounded-2xl px-4 py-3"
+                    placeholder="0.00"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm mb-2">สถานะการจัดซื้อ</label>
+                  <select className="w-full border rounded-2xl px-4 py-3">
+                    <option>เลือกสถานะ</option>
+                    <option>รออนุมัติ</option>
+                    <option>สั่งซื้อแล้ว</option>
+                    <option>ได้รับสินค้าแล้ว</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm mb-2">หมายเหตุเพิ่มเติม</label>
+                  <textarea
+                    rows={4}
+                    className="w-full border rounded-2xl p-4"
+                    placeholder="รายละเอียดเพิ่มเติม"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-purple-50 border border-purple-200 rounded-3xl p-6 mb-8">
+          <h2 className="text-xl font-semibold text-purple-700 mb-6">เอกสารที่ดำเนินการวันนี้ & งานเพิ่มเติม</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white rounded-2xl border p-5 shadow-sm">
+              <h3 className="font-semibold mb-4">เอกสารที่ทำวันนี้</h3>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm mb-2">รายการเอกสาร</label>
+                  <textarea
+                    rows={6}
+                    className="w-full border rounded-2xl p-4"
+                    placeholder="เช่น ใบแจ้งหนี้ห้อง 302, สัญญาเช่า, เอกสารประกันสังคม"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm mb-2">จำนวนเอกสารทั้งหมด</label>
+                  <input
+                    type="number"
+                    className="w-full border rounded-2xl px-4 py-3"
+                    placeholder="0"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border p-5 shadow-sm">
+              <h3 className="font-semibold mb-4">งานอื่น ๆ ที่ได้รับมอบหมาย</h3>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm mb-2">รายละเอียดงาน</label>
+                  <textarea
+                    rows={6}
+                    className="w-full border rounded-2xl p-4"
+                    placeholder="ระบุงานเพิ่มเติมที่ได้รับมอบหมายวันนี้"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm mb-2">สถานะงาน</label>
+                  <select className="w-full border rounded-2xl px-4 py-3">
+                    <option>เลือกสถานะ</option>
+                    <option>เสร็จแล้ว</option>
+                    <option>กำลังดำเนินการ</option>
+                    <option>รอติดตาม</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-6 border border-gray-100 shadow-sm">
+            <h2 className="text-lg font-semibold mb-4">สรุปงานวันนี้</h2>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm mb-2">งานที่ทำเสร็จ</label>
+                <textarea
+                  rows={4}
+                  value={completedTasks}
+                  onChange={(e) => setCompletedTasks(e.target.value)}
+                  className="w-full border rounded-2xl p-4"
+                  placeholder="สรุปรายการงานที่ทำเสร็จ"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm mb-2">งานที่ต้องติดตามต่อ</label>
+                <textarea
+                  rows={4}
+                  value={pendingTasks}
+                  onChange={(e) => setPendingTasks(e.target.value)}
+                  className="w-full border rounded-2xl p-4"
+                  placeholder="ระบุงานค้าง หรืองานที่ต้องทำต่อพรุ่งนี้"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-6 border border-gray-100 shadow-sm">
+            <h2 className="text-lg font-semibold mb-4">รายงานปัญหา</h2>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm mb-2">ปัญหาที่พบวันนี้</label>
+                <textarea
+                  rows={4}
+                  value={issuesFound}
+                  onChange={(e) => setIssuesFound(e.target.value)}
+                  className="w-full border rounded-2xl p-4"
+                  placeholder="ระบุปัญหาที่พบ"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm mb-2">ข้อเสนอแนะ / หมายเหตุ</label>
+                <textarea
+                  rows={4}
+                  value={suggestions}
+                  onChange={(e) => setSuggestions(e.target.value)}
+                  className="w-full border rounded-2xl p-4"
+                  placeholder="ข้อเสนอแนะเพิ่มเติม"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-amber-50 border border-amber-200 rounded-3xl p-6 mb-8">
+          <h2 className="text-lg font-semibold text-amber-700 mb-3">Daily KPI</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm mb-2">ตอบลูกค้าครบ</label>
+              <select className="w-full border rounded-2xl px-4 py-3">
+                <option>เลือก</option>
+                <option>YES</option>
+                <option>NO</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm mb-2">จำนวนงานค้าง</label>
+              <input
+                type="number"
+                className="w-full border rounded-2xl px-4 py-3"
+                placeholder="0"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm mb-2">จำนวนข้อผิดพลาด</label>
+              <input
+                type="number"
+                className="w-full border rounded-2xl px-4 py-3"
+                placeholder="0"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-blue-900 border border-blue-800 rounded-3xl p-5 mb-8">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-semibold text-amber-300">ระบบส่งรายงานออนไลน์</h2>
+              <p className="text-sm text-blue-100 mt-1">
+                พนักงานสามารถเปิดลิงก์นี้ผ่านมือถือหรือคอมพิวเตอร์ และส่งรายงานก่อนกลับบ้านทุกวัน
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl border px-4 py-3 text-sm shadow-sm">
+              <p className="font-medium text-gray-700">Report Date</p>
+              <p className="text-gray-500">{today}</p>
+            </div>
+          </div>
+        </div>
+
+        {currentUser?.role === 'admin' && (
+          <div className="bg-yellow-50 border border-yellow-200 rounded-3xl p-5 mb-8">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-semibold text-yellow-700">บัญชีผู้ดูแลระบบ</h2>
+                <p className="text-sm text-blue-100 mt-1">
+                  สามารถดูรายงานทั้งหมดของพนักงานทุกคนได้
+                </p>
+              </div>
+
+              <div className="bg-white border rounded-2xl px-4 py-3 text-sm shadow-sm">
+                <p className="font-medium text-gray-700">Admin Login</p>
+                <p className="text-gray-500">admin / admin123</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="bg-white border rounded-3xl p-6 shadow-sm mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-semibold text-gray-800">รายงานที่ส่งแล้ว</h2>
+            <div className="text-sm text-gray-500">
+              ทั้งหมด {reports.length} รายงาน
+            </div>
+          </div>
+
+          {reports.length === 0 ? (
+            <div className="text-center py-10 text-gray-400">
+              ยังไม่มีรายงานที่ถูกส่ง
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {reports
+                .filter((report) =>
+                  currentUser?.role === 'admin'
+                    ? true
+                    : report.employee === employeeName
+                )
+                .map((report) => (
+                <div
+                  key={report.id}
+                  className="border rounded-2xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 hover:shadow-sm transition"
+                >
+                  <div>
+                    <p className="font-semibold text-gray-800">{report.employee}</p>
+                    <p className="text-sm text-gray-500">
+                      {report.date} • {report.time}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm font-medium">
+                      {report.status}
+                    </span>
+
+                    <button
+                      onClick={() => setSelectedReport(report)}
+                      className="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition"
+                    >
+                      ดูรายงาน
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="flex justify-center mb-8">
+          <button
+            onClick={handleSubmitReport}
+            className="px-10 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-blue-900 text-white text-lg font-semibold shadow-xl hover:scale-[1.02] transition-all"
+          >
+            ส่งรายงานประจำวัน
+          </button>
+        </div>
+
+        {submitted && (
+          <div className="mb-6 bg-blue-50 border border-blue-200 text-amber-300 rounded-2xl px-5 py-4 shadow-sm">
+            ✅ ส่งรายงานประจำวันเรียบร้อยแล้ว
+          </div>
+        )}
+
+        {selectedReport && (
+          <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-3xl p-6 shadow-2xl w-full max-w-lg">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-gray-800">รายละเอียดรายงาน</h2>
+                <button
+                  onClick={() => setSelectedReport(null)}
+                  className="px-4 py-2 rounded-xl border hover:bg-gray-50 transition"
+                >
+                  ปิด
+                </button>
+              </div>
+
+              <div className="space-y-4 text-sm">
+                <p><span className="font-semibold">วันที่:</span> {selectedReport.date}</p>
+                <p><span className="font-semibold">พนักงาน:</span> {selectedReport.employee}</p>
+                <p><span className="font-semibold">เวลาเข้างาน:</span> {selectedReport.checkInTime || '-'}</p>
+                <p><span className="font-semibold">เวลาส่ง:</span> {selectedReport.time}</p>
+                <p>
+                  <span className="font-semibold">สถานะ:</span>{' '}
+                  <span className="text-green-600 font-medium">{selectedReport.status}</span>
+                </p>
+                <p><span className="font-semibold">สรุปย่อ:</span> {selectedReport.details}</p>
+
+                <div className="border-t pt-4 space-y-4">
+                  <div>
+                    <p className="font-semibold text-gray-700 mb-1">Check-in วันนี้</p>
+                    <p className="text-gray-600">จำนวนแขก: {selectedReport.checkInGuests || '-'}</p>
+                    <p className="text-gray-600">ห้อง: {selectedReport.checkInRooms || '-'}</p>
+                  </div>
+
+                  <div>
+                    <p className="font-semibold text-gray-700 mb-1">Check-out วันนี้</p>
+                    <p className="text-gray-600">จำนวนแขก: {selectedReport.checkOutGuests || '-'}</p>
+                    <p className="text-gray-600">ห้อง: {selectedReport.checkOutRooms || '-'}</p>
+                  </div>
+
+                  <div>
+                    <p className="font-semibold text-gray-700 mb-1">TM30 & Booking</p>
+                    <p className="text-gray-600">TM30: {selectedReport.tm30Status || '-'}</p>
+                    <p className="text-gray-600">จำนวนการจองเพิ่ม: {selectedReport.newBookings || '-'}</p>
+                    <p className="text-gray-600">ห้องที่จองเพิ่ม: {selectedReport.newBookingRooms || '-'}</p>
+                  </div>
+
+                  <div>
+                    <p className="font-semibold text-gray-700 mb-1">Invoice & Receipt</p>
+                    <p className="text-gray-600">จำนวนห้อง: {selectedReport.invoiceRooms || '-'}</p>
+                    <p className="text-gray-600">ยอดรวม: {selectedReport.invoiceTotal || '-'}</p>
+                    <p className="text-gray-600">หมายเลขห้อง: {selectedReport.invoiceRoomNumbers || '-'}</p>
+                  </div>
+                  <div>
+                    <p className="font-semibold text-gray-700 mb-1">งานที่ทำเสร็จ</p>
+                    <p className="text-gray-600 whitespace-pre-wrap">{selectedReport.completedTasks || '-'}</p>
+                  </div>
+
+                  <div>
+                    <p className="font-semibold text-gray-700 mb-1">งานที่ต้องติดตามต่อ</p>
+                    <p className="text-gray-600 whitespace-pre-wrap">{selectedReport.pendingTasks || '-'}</p>
+                  </div>
+
+                  <div>
+                    <p className="font-semibold text-gray-700 mb-1">ปัญหาที่พบ</p>
+                    <p className="text-gray-600 whitespace-pre-wrap">{selectedReport.issuesFound || '-'}</p>
+                  </div>
+
+                  <div>
+                    <p className="font-semibold text-gray-700 mb-1">ข้อเสนอแนะ / หมายเหตุ</p>
+                    <p className="text-gray-600 whitespace-pre-wrap">{selectedReport.suggestions || '-'}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
